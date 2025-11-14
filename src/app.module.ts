@@ -10,6 +10,8 @@ import { AppCacheInterceptor } from './app-cache.interceptor';
 import { PrismaModule } from './prisma';
 import { AuthModule } from './auth';
 import { RedisModule } from './redis';
+import { BlogService } from './blog/blog/blogs.service';
+import { BlogModule } from './blog/blog/blogs.module';
 
 @Module({
   imports: [
@@ -26,6 +28,7 @@ import { RedisModule } from './redis';
     PrismaModule,
     RedisModule,
     AuthModule,
+    BlogModule,
   ],
   controllers: [AppController],
   providers: [
@@ -33,6 +36,7 @@ import { RedisModule } from './redis';
       provide: APP_INTERCEPTOR,
       useClass: AppCacheInterceptor,
     },
+    BlogService,
   ],
 })
 export class AppModule {}

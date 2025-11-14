@@ -1,6 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
 datasource db {
   provider = "mysql"
   url      = env("DATABASE_URL1")
@@ -46,6 +43,12 @@ enum UserStatus {
   @@map("user_status")
 }
 
+enum Role {
+  ADMIN
+  AUTHOR
+  READER
+}
+
 model User {
   id           Int           @id @default(autoincrement())
   firstname    String
@@ -58,6 +61,8 @@ model User {
   isVerified   Boolean       @default(false) @map("is_verified")
   country      String?
   status       UserStatus    @default(Active)
+  role         Role          @default(READER)
+  blogs        Blog[]
   createdAt    DateTime      @default(now()) @map("created_at")
   updatedAt    DateTime      @updatedAt @map("updated_at")
   meta         UserMeta?
@@ -161,4 +166,18 @@ model SystemSetting {
 
   @@id([settingId])
   @@map("system_setting")
+}
+
+model Blog {
+  id        Int      @id @default(autoincrement())
+  title     String
+  content   String   @db.LongText
+  slug      String   @unique
+  authorId  Int      @map("author_id")
+  author    User     @relation(fields: [authorId], references: [id])
+  published Boolean  @default(false)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt      @map("updated_at")
+  
+  @@map("blog")
 }

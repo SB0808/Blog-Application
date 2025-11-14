@@ -1,8 +1,9 @@
 import { join } from 'node:path';
 import { Cache } from 'cache-manager';
-import { Inject, Injectable } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable } from '@nestjs/common';
 import { ConfigType } from '@nestjs/config';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
+import { Role } from '@prisma/client';
 import {
   OtpTransport,
   Prisma,
@@ -272,6 +273,21 @@ export class UsersService {
       user.profileImage = this.getProfileImageUrl(user.profileImage);
     }
     return user;
+  }
+
+  async findAll() {
+  return this.prisma.user.findMany({ select: { id: true, email: true, firstname: true, lastname:true, role: true, createdAt: true }});
+  }
+
+  async updateRole(userId: number, role: string) {
+  if (!Object.values(Role).includes(role as Role)) {
+    throw new BadRequestException('Invalid role');
+  }
+
+  return this.prisma.user.update({
+    where: { id: userId },
+    data: { role: role as Role },
+  });
   }
 
   async updateProfileDetails(
